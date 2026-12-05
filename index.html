@@ -9,6 +9,7 @@
 </head>
 <body>
   <div class="app">
+    <button type="button" id="export" class="export" disabled>Export</button>
     <aside class="controls">
       <h1>Collage</h1>
 
@@ -28,6 +29,22 @@
         <input id="height" type="range" min="480" max="2000" value="1560" step="20">
       </div>
 
+      <div class="slider">
+        <div class="slider-top">
+          <label for="drip">Drip</label>
+          <output id="drip-out" for="drip">50</output>
+        </div>
+        <input id="drip" type="range" min="0" max="100" value="50" step="1">
+      </div>
+
+      <div class="slider">
+        <div class="slider-top">
+          <label for="overlap">Overlap</label>
+          <output id="overlap-out" for="overlap">50</output>
+        </div>
+        <input id="overlap" type="range" min="0" max="100" value="50" step="1">
+      </div>
+
       <p id="status" class="status" role="status">Loading photos…</p>
     </aside>
 
@@ -41,6 +58,11 @@
       <button type="button" id="generate" disabled>Generate</button>
     </footer>
   </div>
+  <script>
+    if (location.protocol === "file:") {
+      document.write('<script src="photo-data.js"><\/script>');
+    }
+  </script>
   <script src="script.js"></script>
 </body>
 </html>
