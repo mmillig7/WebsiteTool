@@ -52,11 +52,11 @@ const ui = {
   canvas: document.querySelector("#collage"),
   frame: document.querySelector("#frame"),
   generate: document.querySelector("#generate"),
+  exportBtn: document.querySelector("#export"),
   width: document.querySelector("#width"),
   height: document.querySelector("#height"),
   drip: document.querySelector("#drip"),
   overlap: document.querySelector("#overlap"),
-  status: document.querySelector("#status"),
 };
 
 const library = [];
@@ -379,7 +379,18 @@ function generate() {
   seed = buf[0] || 1;
   nextBatch();
   render();
-  ui.status.textContent = `${batch.length} photos · ${library.length} in Assets`;
+}
+
+function exportJpeg() {
+  ui.canvas.toBlob((blob) => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "collage.jpg";
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }, "image/jpeg", 0.92);
 }
 
 function paintSlider(input) {
@@ -393,6 +404,7 @@ function paintSlider(input) {
 
 function wire() {
   ui.generate.addEventListener("click", generate);
+  ui.exportBtn.addEventListener("click", exportJpeg);
   for (const input of [ui.width, ui.height, ui.drip, ui.overlap]) {
     paintSlider(input);
     input.addEventListener("input", () => {
@@ -411,11 +423,9 @@ function wire() {
 async function start() {
   wire();
   await loadLibrary();
-  if (!library.length) {
-    ui.status.textContent = "No photos could be opened from Assets.";
-    return;
-  }
+  if (!library.length) return;
   ui.generate.disabled = false;
+  ui.exportBtn.disabled = false;
   generate();
 }
 
