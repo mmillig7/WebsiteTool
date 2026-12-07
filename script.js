@@ -56,10 +56,6 @@ const ui = {
   height: document.querySelector("#height"),
   drip: document.querySelector("#drip"),
   overlap: document.querySelector("#overlap"),
-  widthOut: document.querySelector("#width-out"),
-  heightOut: document.querySelector("#height-out"),
-  dripOut: document.querySelector("#drip-out"),
-  overlapOut: document.querySelector("#overlap-out"),
   status: document.querySelector("#status"),
 };
 
@@ -119,13 +115,6 @@ async function loadLibrary() {
       console.warn(`Skipped ${name}`);
     }
   }
-}
-
-function updateOutputs() {
-  ui.widthOut.value = ui.width.value;
-  ui.heightOut.value = ui.height.value;
-  ui.dripOut.value = ui.drip.value;
-  ui.overlapOut.value = ui.overlap.value;
 }
 
 /* 50 keeps the generated melt. 0 is still. Above 50 the runs grow longer, without covering the photos. */
@@ -393,11 +382,21 @@ function generate() {
   ui.status.textContent = `${batch.length} photos · ${library.length} in Assets`;
 }
 
+function paintSlider(input) {
+  const min = Number(input.min);
+  const max = Number(input.max);
+  const value = Number(input.value);
+  const percent = max === min ? 0 : ((value - min) / (max - min)) * 100;
+  input.parentElement.style.setProperty("--p", `${percent}%`);
+  input.parentElement.querySelector("output").value = input.value;
+}
+
 function wire() {
   ui.generate.addEventListener("click", generate);
   for (const input of [ui.width, ui.height, ui.drip, ui.overlap]) {
+    paintSlider(input);
     input.addEventListener("input", () => {
-      updateOutputs();
+      paintSlider(input);
       window.clearTimeout(sliderTimer);
       sliderTimer = window.setTimeout(render, 60);
     });
@@ -407,7 +406,6 @@ function wire() {
     window.cancelAnimationFrame(resizeTick);
     resizeTick = window.requestAnimationFrame(fitCanvas);
   });
-  updateOutputs();
 }
 
 async function start() {
